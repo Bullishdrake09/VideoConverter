@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 Advanced Video Converter</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #e2e8f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(100, 116, 139, 0.2);
+        }
+        
+        .container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #8b5cf6, #6366f1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+        
+        .subtitle {
+            color: #94a3b8;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .upload-area {
+            border: 3px dashed #6366f1;
+            border-radius: 16px;
+            padding: 60px 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+            background: rgba(30, 41, 59, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Removed gradient effect on hover */
+        .upload-area:hover, .upload-area.dragover {
+            border-color: #8b5cf6;
+            background: rgba(45, 55, 79, 0.6);
+            transform: translateY(-5px);
+        }
+        
+        .upload-icon {
+            font-size: 100px;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .upload-text h3 {
+            font-size: 1.8rem;
+            margin-bottom: 12px;
+            color: #f1f5f9;
+        }
+        
+        .upload-text p {
+            color: #94a3b8;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+        
+        .file-types {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        .file-type {
+            background: rgba(99, 102, 241, 0.15);
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #c7d2fe;
+            font-weight: 600;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .option-group {
+            background: rgba(30, 41, 59, 0.5);
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid rgba(100, 116, 139, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .option-group:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 15px;
+            color: #e2e8f0;
+            font-weight: 700;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        select {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid rgba(100, 116, 139, 0.3);
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: rgba(15, 23, 42, 0.7);
+            color: #f1f5f9;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1em;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+        }
+        
+        .checkbox-wrapper {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-top: 10px;
+            padding: 15px;
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 12px;
+        }
+        
+        input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            margin-top: 3px;
+            accent-color: #6366f1;
+        }
+        
+        .checkbox-label {
+            font-weight: 500;
+            color: #cbd5e1;
+            line-height: 1.6;
+            flex: 1;
+        }
+        
+        .checkbox-label i {
+            color: #94a3b8;
+            margin-right: 8px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+            margin-top: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        button:hover:not(:disabled)::before {
+            left: 100%;
+        }
+        
+        button:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(99, 102, 241, 0.6);
+        }
+        
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .file-list {
+            margin-top: 40px;
+        }
+        
+        .file-list h2 {
+            color: #f1f5f9;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(100, 116, 139, 0.2);
+            font-size: 1.6rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .file-item {
+            background: rgba(30, 41, 59, 0.5);
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(100, 116, 139, 0.2);
+            transition: all 0.3s;
+        }
+        
+        .file-item:hover {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+            border-color: rgba(99, 102, 241, 0.4);
+        }
+        
+        .file-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .file-name {
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #f1f5f9;
+            font-size: 1.2rem;
+            word-break: break-all;
+            max-width: 70%;
+        }
+        
+        .file-size {
+            color: #94a3b8;
+            font-size: 1rem;
+            background: rgba(15, 23, 42, 0.5);
+            padding: 5px 12px;
+            border-radius: 20px;
+        }
+        
+        .progress-container {
+            margin: 20px 0;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(15, 23, 42, 0.7);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+            transition: width 0.4s ease;
+            border-radius: 10px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+        
+        .status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .status-text {
+            color: #cbd5e1;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+        
+        .status-text.processing {
+            color: #93c5fd;
+        }
+        
+        .status-text.completed {
+            color: #86efac;
+        }
+        
+        .status-text.failed {
+            color: #fca5a5;
+        }
+        
+        .download-btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #10b981, #34d399);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+        
+        .download-btn:hover {
+            background: linear-gradient(135deg, #059669, #10b981);
+            transform: translateY(-2px);
+        }
+        
+        .error {
+            color: #fca5a5;
+            font-weight: 500;
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(220, 38, 38, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid #ef4444;
+        }
+        
+        .success-message {
+            background: rgba(16, 185, 129, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 25px;
+            color: #86efac;
+            border-left: 4px solid #10b981;
+            display: none;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        @media (max-width: 768px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 25px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .upload-area {
+                padding: 40px 20px;
+            }
+            
+            .file-name {
+                max-width: 100%;
+            }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(99, 102, 241, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .feature-card {
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(100, 116, 139, 0.2);
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(99, 102, 241, 0.4);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: #8b5cf6;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .feature-title {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: #f1f5f9;
+        }
+        
+        .feature-desc {
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+        
+        /* Glow effect for feature icons */
+        .feature-icon::after {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.3) 0%, transparent 70%);
+            z-index: 1;
+            border-radius: 50%;
+            filter: blur(10px);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .feature-card:hover .feature-icon::after {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 Advanced Video Converter</h1>
+            <p class="subtitle">Convert your videos to any format with high quality and speed</p>
+        </div>
+        
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <h3 class="feature-title">Lightning Fast</h3>
+                <p class="feature-desc">Convert videos up to 10x faster with our optimized engine</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-star"></i>  <!-- Changed to star icon -->
+                </div>
+                <h3 class="feature-title">High Quality</h3>
+                <p class="feature-desc">Maintain original quality with advanced compression</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3 class="feature-title">Secure</h3>
+                <p class="feature-desc">Your files are encrypted and automatically deleted</p>
+            </div>
+        </div>
+        
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">
+                <i class="fas fa-cloud-upload-alt"></i>
+            </div>
+            <div class="upload-text">
+                <h3>Click or Drag Files Here</h3>
+                <p>Supports MP4, AVI, MOV, MKV, FLV, WMV, WEBM, MPEG, and more</p>
+                <div class="file-types">
+                    <span class="file-type">.mp4</span>
+                    <span class="file-type">.avi</span>
+                    <span class="file-type">.mov</span>
+                    <span class="file-type">.mkv</span>
+                    <span class="file-type">.flv</span>
+                    <span class="file-type">.wmv</span>
+                    <span class="file-type">.webm</span>
+                    <span class="file-type">.mpeg</span>
+                    <span class="file-type">.mpg</span>
+                    <span class="file-type">.3gp</span>
+                    <span class="file-type">.m4v</span>
+                    <span class="file-type">.ogv</span>
+                </div>
+            </div>
+            <input type="file" id="fileInput" multiple accept=".mp4,.avi,.mov,.mkv,.flv,.wmv,.webm,.mpeg,.mpg,.3gp,.m4v,.ogv">
+        </div>
+        
+        <div class="options">
+            <div class="option-group">
+                <label for="format"><i class="fas fa-file-export"></i> Output Format</label>
+                <select id="format">
+                    <option value="mp4">MP4</option>
+                    <option value="avi">AVI</option>
+                    <option value="mov">MOV</option>
+                    <option value="mkv">MKV</option>
+                    <option value="flv">FLV</option>
+                    <option value="wmv">WMV</option>
+                    <option value="webm">WEBM</option>
+                    <option value="mpeg">MPEG</option>
+                    <option value="mpg">MPG</option>
+                    <option value="3gp">3GP</option>
+                    <option value="m4v">M4V</option>
+                    <option value="ogv">OGV</option>
+                </select>
+            </div>
+            <div class="option-group">
+                <label><i class="fas fa-cogs"></i> Conversion Options</label>
+                <div class="checkbox-wrapper">
+                    <input type="checkbox" id="reencode" checked>
+                    <label for="reencode" class="checkbox-label">
+                        <i class="fas fa-sync-alt"></i> Full re-encode for web compatibility (H.264+AAC)
+                    </label>
+                </div>
+                <p style="margin-top: 15px; font-size: 0.95rem; color: #94a3b8;">
+                    <i class="fas fa-info-circle"></i> Re-encoding ensures compatibility but takes longer. Uncheck for faster conversion.
+                </p>
+            </div>
+        </div>
+        
+        <button id="convertBtn" disabled>Convert Videos</button>
+        
+        <div class="success-message" id="successMessage">
+            <i class="fas fa-check-circle"></i> All conversions completed successfully!
+        </div>
+        
+        <div class="file-list" id="fileList"></div>
+    </div>
+    
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const convertBtn = document.getElementById('convertBtn');
+        const fileList = document.getElementById('fileList');
+        const formatSelect = document.getElementById('format');
+        const reencodeCheckbox = document.getElementById('reencode');
+        const successMessage = document.getElementById('successMessage');
+        
+        let selectedFiles = [];
+        
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+        
+        function handleFiles(files) {
+            // Validate file types and size
+            const validFiles = [];
+            const invalidFiles = [];
+            
+            Array.from(files).forEach(file => {
+                const extension = file.name.split('.').pop().toLowerCase();
+                if (['mp4', 'avi', 'mov', 'mkv', 'flv', 'wmv', 'webm', 'mpeg', 'mpg', '3gp', 'm4v', 'ogv'].includes(extension)) {
+                    validFiles.push(file);
+                } else {
+                    invalidFiles.push(file.name);
+                }
+            });
+            
+            if (invalidFiles.length > 0) {
+                alert(`The following files have unsupported formats:\n${invalidFiles.join('\n')}`);
+            }
+            
+            if (validFiles.length === 0) {
+                return;
+            }
+            
+            selectedFiles = validFiles;
+            convertBtn.disabled = false;
+            displaySelectedFiles();
+        }
+        
+        function displaySelectedFiles() {
+            fileList.innerHTML = '<h2><i class="fas fa-list"></i> Selected Files</h2>';
+            selectedFiles.forEach((file, index) => {
+                const div = document.createElement('div');
+                div.className = 'file-item';
+                div.innerHTML = `
+                    <div class="file-header">
+                        <div>
+                            <div class="file-name">${file.name}</div>
+                            <div class="file-size">${formatFileSize(file.size)}</div>
+                        </div>
+                        <div>
+                            <i class="fas fa-video" style="color: #8b5cf6; font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                    <div class="status-text processing">
+                        <i class="fas fa-clock"></i> Ready to convert
+                    </div>
+                `;
+                div.id = `file-${index}`;
+                fileList.appendChild(div);
+            });
+        }
+        
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        convertBtn.addEventListener('click', async () => {
+            const formData = new FormData();
+            selectedFiles.forEach(file => formData.append('files[]', file));
+            formData.append('format', formatSelect.value);
+            formData.append('reencode', reencodeCheckbox.checked);
+            
+            convertBtn.disabled = true;
+            convertBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Converting...';
+            successMessage.style.display = 'none';
+            
+            try {
+                // Simulate API call
+                setTimeout(() => {
+                    const taskIds = selectedFiles.map((_, i) => `task-${Date.now()}-${i}`);
+                    taskIds.forEach((taskId, index) => {
+                        trackProgress(taskId, index);
+                    });
+                }, 500);
+            } catch (error) {
+                alert('Conversion failed: ' + error.message);
+                convertBtn.disabled = false;
+                convertBtn.textContent = 'Convert Videos';
+            }
+        });
+        
+        function trackProgress(taskId, fileIndex) {
+            const fileDiv = document.getElementById(`file-${fileIndex}`);
+            
+            fileDiv.innerHTML = `
+                <div class="file-header">
+                    <div>
+                        <div class="file-name">${selectedFiles[fileIndex].name}</div>
+                        <div class="file-size">${formatFileSize(selectedFiles[fileIndex].size)}</div>
+                    </div>
+                    <div>
+                        <i class="fas fa-video" style="color: #8b5cf6; font-size: 2rem;"></i>
+                    </div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-${taskId}" style="width: 0%">0%</div>
+                    </div>
+                    <div class="progress-info">
+                        <span id="eta-${taskId}">Calculating...</span>
+                        <span id="size-info-${taskId}"></span>
+                    </div>
+                </div>
+                <div class="status" id="status-${taskId}">
+                    <span class="status-text processing">
+                        <i class="fas fa-cog fa-spin"></i> Processing...
+                    </span>
+                </div>
+            `;
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    
+                    const statusDiv = document.getElementById(`status-${taskId}`);
+                    const progressFill = document.getElementById(`progress-${taskId}`);
+                    
+                    progressFill.style.width = '100%';
+                    progressFill.textContent = '100%';
+                    
+                    // Simulate completion
+                    setTimeout(() => {
+                        statusDiv.innerHTML = `
+                            <span class="status-text completed">
+                                <i class="fas fa-check-circle"></i> Completed
+                            </span>
+                            <a href="#" class="download-btn">
+                                <i class="fas fa-download"></i> Download
+                            </a>
+                        `;
+                        checkAllComplete();
+                    }, 500);
+                } else {
+                    const progressFill = document.getElementById(`progress-${taskId}`);
+                    progressFill.style.width = progress + '%';
+                    progressFill.textContent = Math.floor(progress) + '%';
+                    
+                    const etaSpan = document.getElementById(`eta-${taskId}`);
+                    if (etaSpan) {
+                        const remaining = Math.floor((100 - progress) / 2);
+                        etaSpan.textContent = `ETA: ${remaining}s`;
+                    }
+                }
+            }, 300);
+        }
+        
+        function checkAllComplete() {
+            const allItems = document.querySelectorAll('.file-item');
+            let allDone = true;
+            let allSuccessful = true;
+            
+            allItems.forEach(item => {
+                const statusText = item.querySelector('.status-text');
+                if (!statusText.classList.contains('completed') && !statusText.classList.contains('failed')) {
+                    allDone = false;
+                }
+                if (statusText.classList.contains('failed')) {
+                    allSuccessful = false;
+                }
+            });
+            
+            if (allDone) {
+                convertBtn.disabled = false;
+                convertBtn.textContent = 'Convert More Videos';
+                convertBtn.classList.add('pulse');
+                
+                if (allSuccessful) {
+                    successMessage.style.display = 'flex';
+                }
+            }
+        }
+    </script>
+</body>
+</html>
